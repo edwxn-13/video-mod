@@ -1,6 +1,9 @@
 #include <GLFW/glfw3.h>
 #include <stdlib.h>
 #include <stdio.h>
+
+bool load_frame(const char* filename, int* width, int* height, unsigned char** data);
+
 int main (int argc, const char** argv)
 {
 
@@ -23,19 +26,17 @@ int main (int argc, const char** argv)
     return 1;
   }
 
+  int frame_width, frame_height;
+  unsigned char * frame_data;
   
-  unsigned char* data = new unsigned char [100 * 100 * 3];
-  for (int y = 0; y < 100; ++y) {
-    for (int x = 0; x < 100; ++x) {
-      data[y * 100 * 3 + x * 3] = 0xff;
-      data[y * 100 * 3 + x * 3 + 1] = 0xaa;
-      data[y * 100 * 3 + x * 3 + 2] = 0xbb;
-
-    }
+  if(!load_frame("/Users/edwxn/programming/video-mod/assets/mec.mp4", &frame_width, &frame_height, &frame_data))
+  {
+    printf("ahhhh video error\n");
+    return 1;
   }
+
   glfwMakeContextCurrent(window);
-  int t_width = 100;
-  int t_height = 100;
+
   GLuint tex_id;
   glGenTextures(1, &tex_id);
   glBindTexture(GL_TEXTURE_2D, tex_id);
@@ -45,28 +46,28 @@ int main (int argc, const char** argv)
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexEnvf(GL_TEXTURE_2D, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, t_width, t_height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, frame_width, frame_height, 0, GL_RGB, GL_UNSIGNED_BYTE, frame_data);
   
   while(!glfwWindowShouldClose(window))
   {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glClearColor(1.0, 255.0, 0.0, 1.0);
+    glClearColor(0, 0, 0, 1.0);
 
     int w, h;
     glfwGetFramebufferSize(window, &w, &h);
     float ratio = float(w)/float(h);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glOrtho(0, w, 0, h, -1, 1);
+    glOrtho(0, w, h, 0, -1, 1);
     glMatrixMode(GL_MODELVIEW);
     
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, tex_id);
     glBegin(GL_QUADS);
       glTexCoord2d(0, 0); glVertex2i(200, 200);
-      glTexCoord2d(1, 0); glVertex2i(200 + t_width * 2, 200);
-      glTexCoord2d(1, 1); glVertex2i(200 + t_width * 2, 200 + t_height * 2);
-      glTexCoord2d(0, 1); glVertex2i(200, 200 + t_height * 2);
+      glTexCoord2d(1, 0); glVertex2i(200 + frame_width * 2, 200);
+      glTexCoord2d(1, 1); glVertex2i(200 + frame_width * 2, 200 + frame_height * 2);
+      glTexCoord2d(0, 1); glVertex2i(200, 200 + frame_height * 2);
     glEnd();
     glDisable(GL_TEXTURE_2D);
     
