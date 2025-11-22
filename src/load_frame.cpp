@@ -98,9 +98,10 @@ bool load_frame(const char* filename, int* width_out, int* height_out, unsigned 
   }
   
   uint8_t* data = new uint8_t[av_frame-> width * av_frame->height * 4];
-  SwsContext* sws_scaler_ctx = sws_getContext(av_frame->width,av_frame->height, av_codec_ctx->pix_fmt
-                                              ,av_frame->width, av_frame->height,AV_PIX_FMT_RGB0,
-                                              SWS_BILINEAR, NULL, NULL, NULL);
+  
+  SwsContext* sws_scaler_ctx = sws_getContext(av_frame->width, av_frame->height, av_codec_ctx->pix_fmt,
+                                              av_frame->width, av_frame->height, AV_PIX_FMT_RGB0,
+                                              SWS_BICUBIC, NULL, NULL, NULL);
   if(!sws_scaler_ctx)
   {
     printf("no scaler ctx");
