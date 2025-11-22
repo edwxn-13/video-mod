@@ -115,6 +115,7 @@ bool load_frame(const char* filename, int* width_out, int* height_out, unsigned 
   *width_out = av_frame->width;
   *height_out = av_frame->height;
   *data_out = data;
+  
 
   avformat_close_input(&av_format_ctx);
   avformat_free_context(av_format_ctx);
