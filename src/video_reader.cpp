@@ -101,6 +101,7 @@ bool video_reader_read_frame(VideoReaderState* state, uint8_t* frame_buffer, int
   while(av_read_frame(av_format_ctx, av_packet) >= 0){
     if(av_packet->stream_index != video_stream_index)
     {
+      av_packet_unref(av_packet);
       continue;
     }
    response = avcodec_send_packet(av_codec_ctx, av_packet);
@@ -108,6 +109,7 @@ bool video_reader_read_frame(VideoReaderState* state, uint8_t* frame_buffer, int
     response = avcodec_receive_frame(av_codec_ctx, av_frame);
     if(response == AVERROR(EAGAIN) || response == AVERROR_EOF)
     {
+      av_packet_unref(av_packet);
       continue;
     } else if (response < 0){
       printf("error : failed to decode packet : %s\n", av_err2str(response));

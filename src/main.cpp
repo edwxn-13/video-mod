@@ -10,6 +10,14 @@ int main (int argc, const char** argv)
 
   int width = 650;
   int height = 500;
+  VideoReaderState vr_state;
+  
+  if(!video_reader_open(&vr_state, "/Users/edwxn/Downloads/raposa_03.mp4"))
+  {
+    printf("couldn't open video");
+    return 1;
+  }
+  
 	GLFWwindow* window;
 	if(!glfwInit())
 	{
@@ -18,7 +26,7 @@ int main (int argc, const char** argv)
 	}
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
-  window = glfwCreateWindow(width,height, "gm chat", NULL, NULL);
+  window = glfwCreateWindow(vr_state.width,vr_state.height, "gm chat", NULL, NULL);
   if(!window)
   {
     glfwTerminate();
@@ -27,15 +35,6 @@ int main (int argc, const char** argv)
     return 1;
   }
   glfwMakeContextCurrent(window);
-
-  
-  VideoReaderState vr_state;
-  if(!video_reader_open(&vr_state, "/Users/edwxn/Downloads/sltr.mp4"))
-  {
-    printf("couldn't open video");
-    return 1;
-  }
-  
   //tex gen
   GLuint tex_id;
   glGenTextures(1, &tex_id);
@@ -85,8 +84,8 @@ int main (int argc, const char** argv)
     double time = glfwGetTime();
     double pt_in_seconds = pts * (double)vr_state.time_base.num / (double)vr_state.time_base.den;
     
-    while (glfwGetTime() < pt_in_seconds) {
-      
+    while (pt_in_seconds > glfwGetTime()) {
+      glfwWaitEventsTimeout(pt_in_seconds - glfwGetTime());
     }
     glBindTexture(GL_TEXTURE_2D, tex_id);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, frame_width, frame_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, frame_data);
@@ -96,10 +95,12 @@ int main (int argc, const char** argv)
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, tex_id);
     glBegin(GL_QUADS);
-      glTexCoord2d(0, 0); glVertex2i(200, 200);
-      glTexCoord2d(1, 0); glVertex2i(200 + frame_width * 2, 200);
-      glTexCoord2d(1, 1); glVertex2i(200 + frame_width * 2, 200 + frame_height * 2);
-      glTexCoord2d(0, 1); glVertex2i(200, 200 + frame_height * 2);
+    int offset_x = (w - frame_width)/2;
+    int offset_y = (h - frame_height)/2;
+      glTexCoord2d(0, 0); glVertex2i(offset_x,offset_y);
+      glTexCoord2d(1, 0); glVertex2i(offset_x + frame_width, offset_y);
+      glTexCoord2d(1, 1); glVertex2i(offset_x +frame_width,frame_height + offset_y);
+      glTexCoord2d(0, 1); glVertex2i(offset_x,frame_height + offset_y);
     glEnd();
     glDisable(GL_TEXTURE_2D);
     

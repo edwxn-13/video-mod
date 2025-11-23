@@ -1,0 +1,65 @@
+
+varying vec2 uvs;
+
+uniform float deltaTime;
+uniform float clock;
+uniform sampler2D newTex;
+uniform int swidth;
+uniform int sheight;
+uniform float saspect;
+
+
+uniform float amp1;
+uniform float amp2;
+uniform float amp3;
+uniform float amp4;
+uniform float amp5;
+
+
+float rand (vec2 st) {
+    return fract(sin(dot(st.xy, vec2(12.9898,78.233)))*43758.5453123);
+}
+
+float QuadCurve(vec2 uv, float p, float a, float b, float c, float d, float e, float f){
+    
+    float x = uv.x,
+          y = uv.y;
+    
+    return p/abs(a*x*x + 2.*b*x*y + c*y*y + d*x + e*y -f);
+}
+
+float noise(vec2 p){
+    vec2 ip = floor(p);
+    vec2 u = fract(p);
+    u = u*u*(3.0-2.0*u);
+
+    float res = mix(
+        mix(rand(ip),rand(ip+vec2(1.0,0.0)),u.x),
+        mix(rand(ip+vec2(0.0,1.0)),rand(ip+vec2(1.0,1.0)),u.x),u.y);
+    return res*res;
+}
+
+
+void main()
+{
+    
+    vec2 uv = (uvs + 0.5) * (1.0 - amp1);
+    vec4 amp_matrix = vec4(amp2,amp3,amp4,amp5);
+    float Pixels = 1024.0;
+    
+    float pixel_factor = length(amp_matrix) * 40.0;
+    float dx = 4.0 * pixel_factor * (1.0 / Pixels);
+    float dy = 4.0 * pixel_factor * (1.0 / Pixels);
+    vec2 Coord = vec2(dx * floor(uv.x / dx),
+                              dy * floor(uv.y / dy));
+    vec2 colour_mod = vec2(uvs.x * clock, uvs.y * clock);
+    
+    vec4 frag_col = texture2D(newTex, -Coord);
+    frag_col = vec4(frag_col.x + length(amp_matrix), frag_col.y + length(amp_matrix), frag_col.z + length(amp_matrix), 1.0);
+    
+    
+    gl_FragColor = frag_col;
+}
+
+
+

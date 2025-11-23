@@ -28,6 +28,11 @@ list(APPEND SOURCES
 	src/load_frame.cpp
 	src/video_reader.cpp
 	src/video_reader.hpp
+	src/shader.cpp
+	src/shader.h
+	src/file.h
+	src/file.cpp
+	src/stb_image.h
 )
 
 add_executable(video-app ${SOURCES})
