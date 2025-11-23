@@ -4,6 +4,7 @@ bool video_reader_open(VideoReaderState* state, const char* filename)
 {
   auto& width = state->width;
   auto& height = state->height;
+  auto& time_base = state->time_base;
   auto& av_format_ctx = state->av_format_ctx;
   auto& av_codec_ctx = state->av_codec_ctx;
   auto& video_stream_index = state->video_stream_index;
@@ -43,6 +44,7 @@ bool video_reader_open(VideoReaderState* state, const char* filename)
       width = av_codec_params->width;
       height = av_codec_params->height;
       video_stream_index = i;
+      time_base = av_format_ctx->streams[i]->time_base;
       break;
     }
     
@@ -84,7 +86,7 @@ bool video_reader_open(VideoReaderState* state, const char* filename)
   return true;
 }
 
-bool video_reader_read_frame(VideoReaderState* state, uint8_t* frame_buffer)
+bool video_reader_read_frame(VideoReaderState* state, uint8_t* frame_buffer, int64_t* pts)
 {
   auto& width = state->width;
   auto& height = state->height;
@@ -115,6 +117,8 @@ bool video_reader_read_frame(VideoReaderState* state, uint8_t* frame_buffer)
 
     break;
   }
+  
+  *pts = av_frame->pts;
   
   if(!sws_scaler_ctx){
     sws_scaler_ctx = sws_getContext(width, height, av_codec_ctx->pix_fmt,

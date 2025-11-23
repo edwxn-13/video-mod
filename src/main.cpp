@@ -26,28 +26,17 @@ int main (int argc, const char** argv)
     printf("ggs chat\n");
     return 1;
   }
+  glfwMakeContextCurrent(window);
 
   
   VideoReaderState vr_state;
-  if(!video_reader_open(&vr_state, "/Users/edwxn/programming/video-mod/assets/mec.mp4"))
+  if(!video_reader_open(&vr_state, "/Users/edwxn/Downloads/sltr.mp4"))
   {
     printf("couldn't open video");
     return 1;
   }
   
-  const int frame_width = vr_state.width;
-  const int frame_height = vr_state.height;
-  uint8_t* frame_data = new uint8_t[frame_width * frame_height * 4];
-  
-  if(!video_reader_read_frame(&vr_state, frame_data)){
-    printf("no frame loaded");
-    return 1;
-  }
-  
-  video_reader_close(&vr_state);
-
-  glfwMakeContextCurrent(window);
-
+  //tex gen
   GLuint tex_id;
   glGenTextures(1, &tex_id);
   glBindTexture(GL_TEXTURE_2D, tex_id);
@@ -57,7 +46,15 @@ int main (int argc, const char** argv)
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexEnvf(GL_TEXTURE_2D, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+
+  //alloc frame buffer
+  const int frame_width = vr_state.width;
+  const int frame_height = vr_state.height;
+  uint8_t* frame_data = new uint8_t[frame_width * frame_height * 4];
+  
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, frame_width, frame_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, frame_data);
+  
+  double first_frame_time;
   
   while(!glfwWindowShouldClose(window))
   {
@@ -71,6 +68,30 @@ int main (int argc, const char** argv)
     glLoadIdentity();
     glOrtho(0, w, h, 0, -1, 1);
     glMatrixMode(GL_MODELVIEW);
+    
+    //read frame
+    int64_t pts;
+    if(!video_reader_read_frame(&vr_state, frame_data, &pts)){
+      printf("no frame loaded");
+      return 1;
+    }
+    static bool first_frame = true;
+    if(first_frame){
+      glfwSetTime(0.0);
+      first_frame_time = glfwGetTime();
+      first_frame = false;
+    }
+    
+    double time = glfwGetTime();
+    double pt_in_seconds = pts * (double)vr_state.time_base.num / (double)vr_state.time_base.den;
+    
+    while (glfwGetTime() < pt_in_seconds) {
+      
+    }
+    glBindTexture(GL_TEXTURE_2D, tex_id);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, frame_width, frame_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, frame_data);
+
+    //end read
     
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, tex_id);
@@ -86,7 +107,7 @@ int main (int argc, const char** argv)
     glfwSwapBuffers(window);
     glfwPollEvents();
   }
-  
+  video_reader_close(&vr_state);
   glfwDestroyWindow(window);
   glfwTerminate();
 	return 0;
