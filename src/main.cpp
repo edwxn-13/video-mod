@@ -1,6 +1,7 @@
 #include <GLFW/glfw3.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "video_reader.hpp"
 
 bool load_frame(const char* filename, int* width, int* height, unsigned char** data);
 
@@ -26,14 +27,24 @@ int main (int argc, const char** argv)
     return 1;
   }
 
-  int frame_width, frame_height;
-  unsigned char * frame_data;
   
-  if(!load_frame("/Users/edwxn/programming/video-mod/assets/mec.mp4", &frame_width, &frame_height, &frame_data))
+  VideoReaderState vr_state;
+  if(!video_reader_open(&vr_state, "/Users/edwxn/programming/video-mod/assets/mec.mp4"))
   {
-    printf("ahhhh video error\n");
+    printf("couldn't open video");
     return 1;
   }
+  
+  const int frame_width = vr_state.width;
+  const int frame_height = vr_state.height;
+  uint8_t* frame_data = new uint8_t[frame_width * frame_height * 4];
+  
+  if(!video_reader_read_frame(&vr_state, frame_data)){
+    printf("no frame loaded");
+    return 1;
+  }
+  
+  video_reader_close(&vr_state);
 
   glfwMakeContextCurrent(window);
 
