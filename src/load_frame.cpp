@@ -42,6 +42,7 @@ bool load_frame(const char* filename, int* width_out, int* height_out, unsigned 
       video_stream_index = i;
       break;
     }
+    
 
     int j = 1;
     
@@ -49,7 +50,7 @@ bool load_frame(const char* filename, int* width_out, int* height_out, unsigned 
   
   if(video_stream_index == -1)
   {
-    printf("couldn't find video stream file\n");
+    printf("couldn't find video stream file \n");
     return false;
   }
   

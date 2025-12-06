@@ -33,6 +33,7 @@ list(APPEND SOURCES
 	src/file.h
 	src/file.cpp
 	src/stb_image.h
+	src/linmath/linmath.h
 )
 
 add_executable(video-app ${SOURCES})
