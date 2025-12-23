@@ -8,6 +8,7 @@ extern "C"{
   #include <libavformat/avformat.h>
   #include <inttypes.h>
   #include <libswscale/swscale.h>
+  #include <libswresample/swresample.h>
 }
 
 struct VideoReaderState{

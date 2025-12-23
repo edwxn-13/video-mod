@@ -27,13 +27,13 @@ int main (int argc, const char** argv)
   VideoReaderState vr_state;
   VideoReaderState audio_state;
 
-  if(!video_reader_open(&vr_state, "/Users/edwxn/programming/video-mod/assets/clip.mp4"))
+  if(!video_reader_open(&vr_state, "/Users/edwxn/programming/video-mod/assets/sltr.mp4"))
   {
     printf("couldn't open video");
     return 1;
   }
   
-  if(decode_audio(&audio_state, "/Users/edwxn/programming/video-mod/assets/moview.mp4") == 1)
+  if(decode_audio(&audio_state, "/Users/edwxn/programming/video-mod/assets/sltr.mp4") == 1)
   {
     printf("couldn't decode audio");
     return 1;

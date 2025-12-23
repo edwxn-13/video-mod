@@ -2,7 +2,6 @@
 
 
 
-
 bool video_reader_open(VideoReaderState* state, const char* filename)
 {
   auto& width = state->width;
@@ -175,6 +174,15 @@ int decode_audio(VideoReaderState* state, const char * filename)
   auto& av_frame = state->av_frame;
   auto& av_packet = state->av_packet;
   
+  SwrContext *swr_ctx = NULL;
+  AVSampleFormat src_sample_fmt, dst_sample_fmt;
+  AVChannelLayout *src_ch_layout, *dst_ch_layout;
+  uint8_t **buf = NULL;
+  int dst_nb_samples = 0, max_dst_nb_samples = 0;
+  int src_rate = 0, dst_rate = 0;
+  int src_nb_channels = 0, dst_nb_channels = 0;
+  int dst_linesize = 0;
+
   //Open file using libavformat
   av_format_ctx = avformat_alloc_context();
   if(!av_format_ctx)
@@ -277,10 +285,11 @@ int decode_audio(VideoReaderState* state, const char * filename)
 
   av_init_packet(av_packet);
 
-  int fd = open("raw", O_CREAT | O_WRONLY | O_TRUNC);
+  int fd = open("raw.wav", O_CREAT | O_WRONLY | O_TRUNC);
+  av_codec_ctx->request_sample_fmt = AV_SAMPLE_FMT_S32;
 
   // Decode frames.
-  while ((res = av_read_frame(av_format_ctx, av_packet)) == 0) {
+  while ((res = av_read_frame(av_format_ctx, av_packet)) >= 0) {
       // Does the packet belong to the correct stream?
       if (av_packet->stream_index != audio_stream_index) {
           av_packet_unref(av_packet);
@@ -294,6 +303,7 @@ int decode_audio(VideoReaderState* state, const char * filename)
       }
 
       av_packet_unref(av_packet);
+    while (res >= 0) {
       res = avcodec_receive_frame(av_codec_ctx, av_frame);
 
       if (res == AVERROR(EAGAIN) || res == AVERROR_EOF)
@@ -302,6 +312,13 @@ int decode_audio(VideoReaderState* state, const char * filename)
           printf("Failed to decode packet: %d.\n", res);
           return (1);
       }
+    }
+    /*
+    res = swr_convert(swr_ctx, buf, dst_nb_samples, const_cast<const uint8_t **>(av_frame->extended_data), av_frame->nb_samples);
+            if (res <= 0) {
+                fprintf(stderr, "Failed to convert samples: %s\n", av_err2str(res));
+              return (1);
+            }*/ 
 
       write(fd, av_frame->extended_data[0], av_frame->linesize[0]);
   }
