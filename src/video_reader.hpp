@@ -34,3 +34,6 @@ bool video_reader_read_frame(VideoReaderState* state, uint8_t* frame_buffer, int
 bool video_reader_close(VideoReaderState* state);
 
 int decode_audio(VideoReaderState* state, const char * filename);
+int decode_audio2(VideoReaderState* state, const char * filename);
+
+void audio_pack_stream(AVCodecContext* codec_ctx, AVFrame *frame, uint8_t *dst, int *size);
