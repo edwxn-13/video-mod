@@ -1,18 +1,13 @@
 #pragma once
-#include <vector>
 
-#define STB_IMAGE_IMPLEMENTATION
-
-struct Frame
-{
-    unsigned char * frame;
-    int width;
-    int height;
+struct Shader{
+  Shader(const char* vert_shader, const char* frag_shader);
+  unsigned int program; 
+  void useShader();
+  void disableShader();
+  void setInt(const char* name, unsigned int value);
+  void setFloat(const char* name, float value);
+  //void setMat4(const char* name, glm::mat4 matrix);
+  //void setVec3(const char* name, glm::vec3);
+  //void setVec2(const char* name, glm::vec2);
 };
-
-using Video = std::vector<Frame>;
-
-unsigned int LoadTexture(const char * filename);
-unsigned int LoadTextureLite(const char * filename, unsigned int &texture);
-Video LoadVideo(std::string video_name, int frame_num);
-unsigned int NewFrame(Video video, int frame_num, const char * filename, unsigned int &texture);

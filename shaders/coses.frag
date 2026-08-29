@@ -1,3 +1,4 @@
+#version 330 core 
 varying vec2 uvs;
 
 uniform float deltaTime;
